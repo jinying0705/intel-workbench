@@ -175,6 +175,21 @@ body{margin:0;background:var(--bg);color:var(--text);
 .expand-zone{max-height:0;overflow:hidden;transition:max-height .3s ease}
 .card-x.expanded .expand-zone{max-height:4200px;padding-top:11px;border-top:1px dashed var(--border);margin-top:10px}
 .card-x.expanded .brief{display:none}
+/* ★ 2026-12-17 18:00 关键人物 + 标准触达模式（诸葛：关键决策人要有标准动作） */
+.ent-kp{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;margin-top:7px;font-size:11.4px;color:#3B4A59;line-height:1.5}
+.ent-kp .kl{font-size:10.2px;font-weight:700;color:var(--muted);letter-spacing:.3px}
+.ent-kp .kp{display:inline-flex;align-items:baseline;gap:4px;background:#F3F8FF;border:1px solid #D6E4F7;border-radius:6px;padding:1px 7px}
+.ent-kp .kp b{color:#163A66;font-weight:700}
+.ent-kp .kp i{font-style:normal;color:#6D8199;font-size:10.4px}
+.ent-kp .tm{display:inline-flex;flex-wrap:wrap;gap:4px}
+.ent-kp .tm span{background:#F0FBF7;color:#0A6E62;border:1px solid #C4E8DF;border-radius:5px;padding:1px 7px;font-size:10.6px;font-weight:600}
+.ent-kp .kp-none{color:#93A2B1;font-size:10.8px}
+.touch-box{background:#F4F9FF;border:1px solid #D3E2F7;border-left:3px solid #2F6FB5;
+  border-radius:8px;padding:9px 11px;margin-bottom:10px}
+.touch-box .bd-hd{color:#1B4F86}
+.touch-steps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.touch-steps .tstep{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #BFE3DA;border-radius:6px;padding:3px 9px;font-size:11.2px;color:#0A5C52;font-weight:650}
+.touch-steps .tstep b{display:inline-flex;width:15px;height:15px;border-radius:50%;background:var(--teal);color:#fff;font-size:9.5px;align-items:center;justify-content:center}
 .ent-tbl{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}.ent-tbl th{background:#F7FAFC;color:var(--muted);font-weight:700;font-size:10.6px;
   text-align:left;padding:5px 6px;border-bottom:1px solid var(--border);position:sticky;top:0}
 .ent-tbl td{padding:5px 6px;border-bottom:1px solid #F0F4F8;word-break:break-word;vertical-align:top}
@@ -878,6 +893,7 @@ body.wb-fb-placing,body.wb-fb-placing *{cursor:crosshair!important}
       <div class="frow"><div class="flab">客户类别</div><div class="chips" id="cCat"></div></div>
       <div class="frow"><div class="flab">确认度</div><div class="chips" id="cGrade"></div></div>
       <div class="frow"><div class="flab">优先级</div><div class="chips" id="cPrio"></div></div>
+      <div class="frow"><div class="flab">触达模式</div><div class="chips" id="cTouch"></div></div>
       <div class="frow"><div class="flab">靶点</div><div class="chips" id="cTgt"></div></div>
       <div class="frow"><div class="flab">适应症</div><div class="chips" id="cInd"></div></div>
       <div class="frow"><div class="flab">产品匹配度</div><div class="chips" id="cDet"></div></div>
@@ -1041,7 +1057,7 @@ body.wb-fb-placing,body.wb-fb-placing *{cursor:crosshair!important}
     <div class="tw" id="modTgtWrap" style="margin-bottom:16px">
       <table class="dt" id="tblModTgt" style="table-layout:fixed"></table>
     </div>
-    <div class="tw"><table class="dt" id="tblMod" style="table-layout:fixed"></table></div>
+    <div class="tw" id="modTblWrap"><table class="dt" id="tblMod" style="table-layout:fixed"></table></div>
   </div>
 
   <!-- ================= CXO（CDMO / CRO）按药物领域分类（2026-12-17 · 第 15 个 Tab）=================
@@ -2486,7 +2502,44 @@ function renderChips(boxId, items, stateKey, state, apply, cls, single){
 /* =========================================================
    3. 企业主面板
    ========================================================= */
-const state = { plat:[], cat:[], grade:[], prio:[], tgt:[], ind:[], det:[], phase:[], leap:[], bd:[], search:'' };
+const state = { plat:[], cat:[], grade:[], prio:[], touch:[], tgt:[], ind:[], det:[], phase:[], leap:[], bd:[], search:'' };
+
+/* ★ 2026-12-17 18:00 标准触达模式（诸葛 × 裴璐在「智能营销执行」定的标准动作）
+   按客户优先级匹配，落到每张卡与展开区；S 级在 CXO 讲者邀请之外加上「公司高层会晤 / 高层协访」。 */
+const TOUCH = {
+  S: {name:'S 级 · CXO 讲者邀请 + 高层会晤/协访', short:'CXO 讲者邀请 + 高层会晤/协访',
+      steps:['CXO 级行业会议讲者邀请','公司高层会晤 / 高层协访'],
+      note:'S 级关键客户：以行业会议讲者席位建立专业声量，再推动公司高层会晤 / 高层协访，打通关键决策人。'},
+  A: {name:'A 级 · 检测资源倾斜', short:'检测资源倾斜',
+      steps:['检测资源倾斜（优先排期 / 技术支持 / 样本资源）'],
+      note:'A 级高潜初创企业：用检测资源倾斜换合作窗口，优先绑定早期管线。'},
+  B: {name:'B 级 · 平台持续发声', short:'平台持续发声',
+      steps:['平台持续发声（内容 / 活动 / 案例）吸引客户注意'],
+      note:'B 级客户：平台持续发声，保持连续曝光，等需求窗口出现。'},
+  C: {name:'C 级 · 观察培育（平台内容触达）', short:'平台内容触达',
+      steps:['平台内容触达（低成本培育，观察升级）'],
+      note:'C 级观察客户：低成本内容触达、不做重投入，出现信号再升级。'}
+};
+function touchOf(e){ return TOUCH[e['优先级']] || TOUCH.C; }
+/* 关键人物：BD 商务档案（决策人：姓名/职位/关系）+ A 表 决策人（姓名（职位）；…）合并去重 */
+function keyPersons(e){
+  const out = [], seen = {};
+  function push(name, job, rel){
+    name = String(name || '').trim(); if(!name) return;
+    if(seen[name]){ if(job && !seen[name]['职位']) seen[name]['职位'] = job; if(rel && !seen[name]['关系']) seen[name]['关系'] = rel; return; }
+    const p = {姓名:name, 职位:String(job||'').trim(), 关系:String(rel||'').trim()};
+    seen[name] = p; out.push(p);
+  }
+  const b = e['商务档案'] || {};
+  (b['决策人'] || []).forEach(d => push(d['姓名'], d['职位'], d['关系']));
+  const a = e['_a'] || {};
+  String(a['决策人'] || '').split(/[；;]/).forEach(s => {
+    s = s.trim(); if(!s) return;
+    const m = s.match(/^(.*?)[（(](.*?)[）)]$/);
+    if(m) push(m[1], m[2], ''); else push(s, '', '');
+  });
+  return out;
+}
 
 // 每个企业预拼搜索索引（全量字段，惰性构建一次）
 function entKey(e){
@@ -2495,7 +2548,8 @@ function entKey(e){
   e._sk = [e['企业'], e['确认度'], e['优先级'], e['类别'], e['平台'], e['靶点'], (e['靶点补']||[]).join('、'),
            e['主适应症'], e['全部适应症'], e['在研分子'], e['最高阶段'], e['覆盖城市'], e['NCT列表'],
            e['药物类型分布'], a['决策人'], a['CDx伙伴'], a['推荐产品线'], a['经营存续判定'],
-           a['判定依据'], e['_src']||'',
+           a['判定依据'], e['_src']||'', touchOf(e)['name'],
+           keyPersons(e).map(p => p['姓名']+' '+(p['职位']||'')+' '+(p['关系']||'')).join(' '),
            e['_tr'] ? (e['_tr']['技术路线']||[]).join('、')+' '+(e['_tr']['靶点']||[]).join('、') : ''].join(' ').toLowerCase();
   return e._sk;
 }
@@ -2514,6 +2568,7 @@ function entPass(e){
   if(state.cat.length   && state.cat.indexOf(e['类别']||'国内')<0)       return false;
   if(state.grade.length && state.grade.indexOf(e['确认度'])<0) return false;
   if(state.prio.length  && state.prio.indexOf(e['优先级'])<0)   return false;
+  if(state.touch.length && state.touch.indexOf(e['优先级'])<0)  return false;
   if(state.tgt.length   && !state.tgt.some(t => String(e['靶点']||'').indexOf(t)>=0)) return false;
   if(state.ind.length   && !state.ind.some(i => String(e['全部适应症']||'').indexOf(i)>=0)) return false;
   if(state.det.length){
@@ -2621,10 +2676,25 @@ function trBox(t){
     '<div class="bd-warn">本卡来自技术路线库（1,638 家）筛选并入，仅有企业级汇总信息：无管线分子明细、无 NCT 试验编号、无 CT/CDT 试验数与商务档案；管线数 = 该公司去重分子数，肿瘤记录数 = 肿瘤相关临床试验记录数。</div>'+
   '</div>';
 }
+/* ★ 2026-12-17 18:00 关键人物 + 标准触达模式展开块（每张客户卡都可看） */
+function touchBox(e){
+  const t = touchOf(e), kps = keyPersons(e);
+  const kpH = kps.length
+    ? kps.map(p => '<span class="dm"><b>'+esc(p['姓名'])+'</b><i>'+esc(p['职位']||'未披露')+'</i>'+
+        (p['关系'] ? '<em>'+esc(p['关系'])+'</em>' : '')+'</span>').join('')
+    : '<span class="mini">暂无记录（BD / A 表未记录，待补）</span>';
+  return '<div class="touch-box">'+
+    '<div class="bd-hd">关键人物 · 标准触达模式 <i>按客户优先级（'+esc(e['优先级']||'—')+' 级）匹配标准动作</i></div>'+
+    '<div class="bd-dm"><span class="lbl">关键人物</span>'+kpH+'</div>'+
+    '<div class="touch-steps">'+t.steps.map((s, i) =>
+      '<span class="tstep"><b>'+(i+1)+'</b>'+esc(s)+'</span>').join('')+'</div>'+
+    '<div class="meta">'+esc(t.note)+'</div></div>';
+}
 function entTree(e){
   const rows = D.pipes[e['企业']] || [];
   const ar = (D.aPipes && D.aPipes[e['企业']]) || [];
-  let head = e['_tr'] ? '' : bdBox(e['商务档案']);
+  let head = touchBox(e);
+  head += e['_tr'] ? '' : bdBox(e['商务档案']);
   if(e['_a']) head += aBox(e['_a']);
   if(e['_tr']) head += trBox(e['_tr']);
   if(e['靶点补'] && e['靶点补'].length){
@@ -2754,6 +2824,13 @@ function renderEnt(){
          (Number(e['入组硬门槛(高)'])>0 ? '<span class="tg tgt" title="入排门槛里明确要求基因检测结果的试验数">入组硬门槛 '+e['入组硬门槛(高)']+'</span>' : '')+
          (Number(e['近半年跃迁(热)'])>0 ? '<span class="tg ind" title="近 90 天内试验状态从「未启动」推进到「招募中」的靶点个数（靶点维度 · 近 90 天 · 热≥5）">近 90 天跃迁 '+e['近半年跃迁(热)']+'</span>' : '')+
          (e['注册级']==='是' ? '<span class="tg mol" title="已有注册级（Ⅲ/Ⅳ期或已上市）药物">注册级</span>' : '')));
+    const kps = keyPersons(e), tt = touchOf(e);
+    const kpHtml = kps.length
+      ? kps.slice(0, 2).map(p => '<span class="kp"><b>'+esc(p['姓名'])+'</b>'+
+          (p['职位'] ? '<i>'+esc(p['职位'])+'</i>' : '')+
+          (p['关系'] ? '<i>· '+esc(p['关系'])+'</i>' : '')+'</span>').join('')+
+          (kps.length > 2 ? '<span class="mini">等 '+kps.length+' 人</span>' : '')
+      : '<span class="kp-none">待补（BD / A 表未记录）</span>';
     return '<div class="ecard card-x" data-idx="'+i+'" data-name="'+esc(e['企业'])+'">'+
       '<div class="hd"><div><div class="nm">'+esc(e['企业'])+'</div>'+
       '<div class="meta">'+metaLine+'</div></div>'+
@@ -2763,6 +2840,9 @@ function renderEnt(){
       /* ★ 标签只保留**卡片独有的、筛选区没有的信息**（2026-10-08 老师：
          「看不懂的，你可以先删掉」「把靶点加适应症这个标签可以不要了」）。 */
       '<div class="tags">'+tags+'</div>'+
+      '<div class="ent-kp"><span class="kl">关键人物</span>'+kpHtml+
+        '<span class="kl" style="margin-left:6px">触达模式</span><span class="tm">'+
+        tt.steps.map(s => '<span>'+esc(s)+'</span>').join('')+'</span></div>'+
       '<div class="expand-zone" data-tree="1"></div></div>';
   }).join('');
 }
@@ -2784,6 +2864,7 @@ renderChips('cPlat', ['双平台','仅 CT','仅 CDT','仅 A 表','技术路线�
 renderChips('cCat', ['国内','MNC'].map(v=>({v:v,t:(v==='MNC'?'MNC（跨国药企）':v),c:D.entities.filter(e=>(e['类别']||'国内')===v).length})), 'cat', state, applyEnt, 'g2');
 renderChips('cGrade', ['A','B'].map(v=>({v:v,t:(v==='A'?'A 申办方中企':'B 分子归属中企'),c:D.entities.filter(e=>e['确认度']===v).length})), 'grade', state, applyEnt, 'g2');
 renderChips('cPrio', ['S','A','B','C'].map(v=>({v:v,t:v+' 级',c:D.entities.filter(e=>e['优先级']===v).length})), 'prio', state, applyEnt, 'p2');
+renderChips('cTouch', ['S','A','B','C'].map(v=>({v:v,t:TOUCH[v].name,c:D.entities.filter(e=>e['优先级']===v).length})), 'touch', state, applyEnt, 'g3');
 renderChips('cTgt', sortCnt(D.entities.flatMap(e=>String(e['靶点']||'').split('、').filter(Boolean)))
   .map(v=>({v:v,t:v,c:D.entities.filter(e=>String(e['靶点']||'').indexOf(v)>=0).length})), 'tgt', state, applyEntAll);
 /* ★ 2026-10-19 术语：「有刚需/强刚需」→「有匹配/强匹配」。state 存的是显示文案，
@@ -2806,14 +2887,18 @@ q('#entList').onclick = e => {
   if(card.classList.contains('expanded') && zone.dataset.rendered !== '1'){
     zone.innerHTML = entTree(D.entities[+card.dataset.idx]);
     zone.dataset.rendered = '1';
+  } else if(!card.classList.contains('expanded')){
+    /* 收起时清空懒渲染内容（保持「未展开的展开区为空」的口径，也避免 DOM 膨胀） */
+    zone.innerHTML = '';
+    delete zone.dataset.rendered;
   }
 };
 q('#inEnt').oninput = e => { state.search = e.target.value.trim().toLowerCase(); applyEnt(); };
 q('#btnEntReset').onclick = () => {
-  state.plat=[];state.cat=[];state.grade=[];state.prio=[];state.tgt=[];state.ind=[];state.det=[];state.phase=[];state.leap=[];state.bd=[];state.search='';
+  state.plat=[];state.cat=[];state.grade=[];state.prio=[];state.touch=[];state.tgt=[];state.ind=[];state.det=[];state.phase=[];state.leap=[];state.bd=[];state.search='';
   q('#inEnt').value='';
   // ★ cTgt 在 refreshInd() 里会被整块重绘 → 重绘后的 chip 不带 dim，无需单独清
-  ['cPlat','cCat','cGrade','cPrio','cTgt','cDet','cPhase','cLeap','cBd'].forEach(id=>qa('#'+id+' .chip').forEach(c=>c.classList.remove('on')));
+  ['cPlat','cCat','cGrade','cPrio','cTouch','cTgt','cDet','cPhase','cLeap','cBd'].forEach(id=>qa('#'+id+' .chip').forEach(c=>c.classList.remove('on')));
   refreshInd(); applyEnt(); markTgtChips();
 };
 
@@ -4030,49 +4115,46 @@ function applyMod(){
     q('#tblModTgt').innerHTML = tgh;
   }
 
-  q('#tblMod').innerHTML = rows.length ?
-    '<colgroup><col style="width:176px"><col style="width:108px"><col style="width:90px">' +
-    '<col style="width:50px"><col><col style="width:74px"><col style="width:64px">' +
-    '<col style="width:60px"><col style="width:56px"><col style="width:132px">' +
-    '<col style="width:118px"><col style="width:80px"><col style="width:80px">' +
-    '<col style="width:56px"></colgroup>' +
-    '<thead><tr><th>企业</th><th>来源</th><th>治疗方式</th><th>管线</th><th>涉及分子</th>' +
-    '<th>最高阶段</th><th>优先级</th><th>平台</th><th>试验数</th>' +
-    '<th>核心靶点<sup>†</sup></th><th>技术路线模态<sup>†</sup></th>' +
-    '<th>路线管线<sup>†</sup></th><th>路线评级<sup>†</sup></th><th>评分<sup>†</sup></th></tr></thead><tbody>' +
-    rows.map(r => {
-      const isFill = r['来源'] === '技术路线补充';
-      const ph = MOD_PH_CN[r['最高阶段']] || r['最高阶段'] || '—';
+  /* ★ 2026-12-17 18:00：选了治疗方式 → 收起上方矩阵，直接出「相关管线的客户列表」；
+     列表不再重复列「治疗方式」（单选时）与「核心靶点」（已选模态时）。 */
+  const hideModCol = stMod.m.length === 1;
+  const hideTgtCol = stMod.m.length > 0;
+  ['modMatrixWrap','modAlignWrap','modTgtWrap'].forEach(id => {
+    const el = q('#' + id); if(el) el.style.display = stMod.m.length ? 'none' : '';
+  });
+  const mCols = [];
+  mCols.push({h:'企业', w:176, cell:r => '<b>'+esc(r['企业'])+'</b>'});
+  mCols.push({h:'来源', w:96, cell:r => (r['来源']==='技术路线补充'
+      ? '<span class="tier" style="background:#FFF4E5;color:#A85B00;white-space:nowrap" title="2026-12-17 由技术路线工作台补入">技术路线补</span>'
+      : '<span class="mini" style="white-space:nowrap">分子判定</span>')});
+  if(!hideModCol) mCols.push({h:'治疗方式', w:96, cell:r => {
       const md = r['治疗方式'];
-      const badge = md === '未判定' ? '<span class="tier none">未判定</span>'
-                  : md === '无分子数据' ? '<span class="tier none">无分子数据</span>'
-                  : esc(md);
-      const srcBadge = isFill
-        ? '<span class="tier" style="background:#FFF4E5;color:#A85B00;white-space:nowrap" title="2026-12-17 由技术路线工作台补入">技术路线补</span>'
-        : '<span class="mini" style="white-space:nowrap">分子判定</span>';
-      const phCell = (r['最高阶段'] === '—' || !r['最高阶段'])
-        ? (isFill ? '<span class="mini" title="技术路线补充行无分路线阶段，不参与阶段统计">未标注<sup>†</sup></span>'
-                  : '<span class="mini">无管线</span>')
-        : esc(ph);
-      return '<tr><td><b>' + esc(r['企业']) + '</b></td><td>' + srcBadge + '</td><td>' + badge + '</td>' +
-        '<td style="text-align:center">' + (isFill
-          ? '<span title="技术路线工作台该路线管线数（路线管线口径）">' + (r['管线条数'] || 0) + '<sup>†</sup></span>'
-          : (r['管线条数'] || 0)) + '</td>' +
-        '<td>' + (r['涉及分子'] && r['涉及分子'] !== '—'
-          ? esc(r['涉及分子']) : '<span class="mini">—</span>') + '</td>' +
-        '<td style="text-align:center">' + phCell + '</td>' +
-        '<td style="text-align:center">' + esc(r['优先级'] || '—') + '</td>' +
-        '<td style="text-align:center"><span class="mini">' + esc(r['平台'] || '') + '</span></td>' +
-        '<td style="text-align:center">' + (r['合计试验数'] || 0) + '</td>' +
-        '<td><span class="mini">' + (r['核心靶点'] ? esc(r['核心靶点']) : '—') + '</span></td>' +
-        '<td><span class="mini">' + (r['技术路线模态'] ? esc(r['技术路线模态']) : '未收录') + '</span></td>' +
-        '<td style="text-align:center">' + (r['路线管线'] == null
-          ? '<span class="mini">—</span>' : r['路线管线']) + '</td>' +
-        '<td style="text-align:center">' + (r['路线评级'] == null
-          ? '<span class="mini">—</span>' : 'No.' + r['路线评级']) + '</td>' +
-        '<td style="text-align:center">' + (r['评分'] == null
-          ? '<span class="mini">—</span>' : r['评分']) + '</td></tr>';
-    }).join('') + '</tbody>'
+      return md === '未判定' ? '<span class="tier none">未判定</span>'
+           : md === '无分子数据' ? '<span class="tier none">无分子数据</span>' : esc(md);
+  }});
+  mCols.push({h:'管线', w:52, cell:r => { const f = r['来源']==='技术路线补充';
+      return f ? '<span title="技术路线工作台该路线管线数（路线管线口径）">'+(r['管线条数']||0)+'<sup>†</sup></span>' : (r['管线条数']||0); }});
+  mCols.push({h:'涉及分子', w:200, cell:r => (r['涉及分子'] && r['涉及分子']!=='—' ? esc(r['涉及分子']) : '<span class="mini">—</span>')});
+  mCols.push({h:'最高阶段', w:74, cell:r => { const f = r['来源']==='技术路线补充';
+      const ph = MOD_PH_CN[r['最高阶段']] || r['最高阶段'] || '—';
+      return (r['最高阶段']==='—' || !r['最高阶段'])
+        ? (f ? '<span class="mini" title="技术路线补充行无分路线阶段，不参与阶段统计">未标注<sup>†</sup></span>'
+             : '<span class="mini">无管线</span>')
+        : esc(ph); }});
+  mCols.push({h:'优先级', w:60, cell:r => esc(r['优先级']||'—')});
+  mCols.push({h:'平台', w:78, cell:r => '<span class="mini">'+esc(r['平台']||'')+'</span>'});
+  mCols.push({h:'试验数', w:60, cell:r => (r['合计试验数']||0)});
+  if(!hideTgtCol) mCols.push({h:'核心靶点<sup>†</sup>', w:132, cell:r => '<span class="mini">'+(r['核心靶点']?esc(r['核心靶点']):'—')+'</span>'});
+  mCols.push({h:'技术路线模态<sup>†</sup>', w:118, cell:r => '<span class="mini">'+(r['技术路线模态']?esc(r['技术路线模态']):'未收录')+'</span>'});
+  mCols.push({h:'路线管线<sup>†</sup>', w:84, cell:r => r['路线管线']==null ? '<span class="mini">—</span>' : r['路线管线']});
+  mCols.push({h:'路线评级<sup>†</sup>', w:80, cell:r => r['路线评级']==null ? '<span class="mini">—</span>' : 'No.'+r['路线评级']});
+  mCols.push({h:'评分<sup>†</sup>', w:56, cell:r => r['评分']==null ? '<span class="mini">—</span>' : r['评分']});
+  const _ctr = {'管线':1,'最高阶段':1,'优先级':1,'平台':1,'试验数':1,'路线管线<sup>†</sup>':1,'路线评级<sup>†</sup>':1,'评分<sup>†</sup>':1};
+  q('#tblMod').innerHTML = rows.length ?
+    '<colgroup>'+mCols.map(c => '<col style="width:'+c.w+'px">').join('')+'</colgroup>'+
+    '<thead><tr>'+mCols.map(c => '<th>'+c.h+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(r => '<tr>'+mCols.map(c => '<td'+(_ctr[c.h] ? ' style="text-align:center"' : '')+'>'+c.cell(r)+'</td>').join('')+'</tr>').join('')+
+    '</tbody>'
     : '<tbody><tr><td style="padding:24px;text-align:center;color:var(--muted)">当前筛选无匹配</td></tr></tbody>';
 
   const M = MOD_META;
@@ -4091,6 +4173,8 @@ function applyMod(){
     '已剔除 <b>' + (M['已剔除外部分子'] || 0) + '</b> 条「联合用药里合作方的药」（如恒瑞名下的 AK112、IBI354）。' +
     '<br>当前显示 <b>' + rows.length + '</b> / ' + all.length + ' 行（企业×模态）' +
     (rows.length !== all.length ? '（已筛选）' : '') +
+    (stMod.m.length ? '<br>★ 已选治疗方式「' + stMod.m.map(esc).join('、') + '」：上方矩阵已收起，' +
+      '<b>直接显示相关管线的客户列表</b>' + (hideModCol ? '，列表不再重复列「治疗方式」「核心靶点」' : '，列表已隐藏「核心靶点」') : '') +
     '　·　排序：模态 → 优先级 → 管线条数' +
     (M['生成日'] ? '　·　数据日 ' + esc(M['生成日']) : '') +
     '<br>† <b>2026-12-17 已把「靶点 × 技术路线工作台」（12-09 版 · ' +
@@ -4123,6 +4207,19 @@ renderChips('cModSrc', MOD_SRC.map(v => ({ v: v, t: v,
 renderChips('cModAl', MOD_AL.map(v => ({ v: v, t: v,
   c: MOD.filter(r => v === '技术路线已补' ? r['来源'] === '技术路线补充' : r['对齐'] === '未收录').length })),
   'al', stMod, applyMod, 'p2');
+/* ★ 2026-12-17 18:00：治疗方式 chip 选中后，滚到下方「相关管线客户列表」 */
+(function(){
+  const mb = q('#cModM'), _old = mb.onclick;
+  mb.onclick = function(ev){
+    _old(ev);
+    if(stMod.m.length){
+      setTimeout(() => {
+        const t = q('#modTblWrap') || q('#tblMod');
+        if(t) t.scrollIntoView({behavior:'smooth', block:'start'});
+      }, 120);
+    }
+  };
+})();
 q('#inMod').oninput = e => { stMod.search = e.target.value.trim().toLowerCase(); applyMod(); };
 q('#btnModReset').onclick = () => {
   stMod.m = []; stMod.ph = []; stMod.prio = []; stMod.plat = []; stMod.src = []; stMod.al = []; stMod.search = '';
