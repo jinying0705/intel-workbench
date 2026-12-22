@@ -5090,7 +5090,7 @@ function needRender(){
           ';color:' + (on ? '#00695C' : 'var(--text)') + ';font-weight:' + (on ? '700' : '400') + '">' + esc(s) + '</span>';
       }).join('<span style="color:var(--muted)">→</span>') + '</div>' +
     '<div class="mini" style="margin-top:6px">加粗高亮 = 当前样例状态（' + cur + '）；灰底 = 终态 / 分支（已认可 · 需调整 · 暂缓 · 未解决 · Capability Gap · 已关闭）。' +
-    '★ 与 PRD 附录 B 的「需求状态」是另一套命名（候选 / 待BD确认 / 已确认 / 待产品评估 / … / 已关闭），两套待统一 —— 本页按 §6.1，已写入问题清单。</div>';
+    '★ 本页固定按 PRD §6.1 的 12 态命名；附录 B 的旧命名（候选 / 待BD确认 / 已确认 / 待产品评估 / … / 已关闭）不再采用。</div>';
 
   const tkKeys = Object.keys(tk || {});
   q('#tblNeedTask').innerHTML = tkKeys.length ?
