@@ -932,7 +932,7 @@ body.wb-fb-placing,body.wb-fb-placing *{cursor:crosshair!important}
          · 情报触发 p-trig：事件卡 → 五维评分（25/25/20/20/10）→ S/A/B/C → BD 任务草案
            （事件 = 每日情报全量 2,280 条，分数在生成脚本里预算写入每条事件）。
          · 需求洞察 p-need：录音 → 摘要 → 需求候选（六类 / Level 1–4）→ 工单草稿 → 审核
-           （当前为脱敏**示例数据**，页面显式标注；真实录音接入后替换 _build/need_insight.json）。 -->
+           （数据标记由 _build/need_insight.json 的 meta 决定；当前为公开会议转写，非一对一客户拜访）。 -->
     <button class="tab" data-tab="p-trig">情报触发<span class="badge-new">NEW</span></button>
     <button class="tab" data-tab="p-need">需求洞察<span class="badge-new">NEW</span></button>
     <!-- ★ 2026-12-23：BD 录音信息反馈（PRD §5 录音 → 转写 → 摘要 → 需求候选 → 工单 的「信息抓取」段）
@@ -1488,6 +1488,15 @@ body.wb-fb-placing,body.wb-fb-placing *{cursor:crosshair!important}
       <div class="note" id="trigNote"></div>
     </div>
     <div id="kpisTrig" style="display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 14px"></div>
+    <div class="note" id="trigPushBox" style="margin:8px 0 14px">
+      <div id="trigPushStatus"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+        <button class="btn gh" id="btnBuildTrigPush" type="button">生成今日群推送草稿</button>
+        <button class="btn gh" id="btnCopyTrigPush" type="button" disabled>复制草稿</button>
+        <span class="mini">只取今日已关联客户池的 S/A 级临床情报，不含会议；只生成草稿，不会发送或写回客户记录。</span>
+      </div>
+      <textarea id="trigPushDraft" readonly aria-label="今日群推送草稿" style="display:none;width:100%;min-height:150px;box-sizing:border-box;margin-top:10px;padding:10px;font:inherit;white-space:pre-wrap"></textarea>
+    </div>
     <div class="tw"><table class="dt" id="tblTrig" style="table-layout:fixed"></table></div>
 
     <div style="margin:20px 0 8px;font-weight:700;color:#123A5A">BD 任务中心（草案）<span class="mini" style="font-weight:400">　近 14 天 · S/A 级且已关联客户池 · 按客户合并 · 责任人待分派</span></div>
@@ -1500,8 +1509,8 @@ body.wb-fb-placing,body.wb-fb-placing *{cursor:crosshair!important}
 
   <!-- ================= 需求洞察 · Customer Insight Agent（2026-12-22 · 第 20 个 Tab）=================
        依据 PRD §5（录音接入 / Agent 流程 / 需求分类字典 / 证据等级 / Agent 输出 / 行为约束）
-       与 §6（需求工单 / 跨部门 SOP / 状态机）。数据 = _build/need_insight.json（脱敏样例）。
-       ★ 样例必须显式标注：客户 / 人物 / 原话均为虚构示例，不代表真实客户；真实录音接入后替换 JSON。
+       与 §6（需求工单 / 跨部门 SOP / 状态机）。数据 = _build/need_insight.json。
+       ★ 页面按 meta.样例 / meta.数据标记呈现真实来源；公开会议转写不等于客户一对一确认。
        ============================================================ -->
   <div class="panel" id="p-need">
     <div class="vt-sw" id="needView">
@@ -5012,7 +5021,7 @@ function applyTrig(){
       '<td><span class="mini">' + esc(trigAction(e)) + '</span></td>' +
       '<td><span class="mini">待分派</span></td>' +
       '<td><span class="mini">' + trigSlaDays(lv) + ' 个工作日（建议截止 ' + due + '）</span></td>' +
-      '<td><span class="mini">待接受</span></td>' +
+      '<td><span class="mini">待派单</span></td>' +
       '<td style="text-align:center">' + t.n + '</td></tr>';
   }).join('') : '';
   q('#tblTrigTask').innerHTML =
@@ -5029,7 +5038,72 @@ function applyTrig(){
     '<br>★ <b>口径</b>：机会等级 ≠ 客户优先级（主面板 S/A/B/C 是客户价值，这里是「这一条事件现在要不要动」）；' +
     '默认只看近 14 天（基准日 = 数据最新日 ' + esc(TRIG_MAX) + '），时间 chip 可切近 7 天 / 近 30 天 / 全部。' +
     '<br>★ 当前显示 <b>' + n.toLocaleString() + '</b> / ' + all.length.toLocaleString() + ' 条 · 排序：总分 → 日期。';
+  updateTrigPushStatus();
 }
+
+function trigTodayISO(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function trigPushCandidates(today){
+  return TRIG_ALL.filter(e => String(e['日期'] || '') === today &&
+    (e['触发等级'] === 'S' || e['触发等级'] === 'A') && e['关联客户'])
+    .sort((a, b) => (b['触发分'] || 0) - (a['触发分'] || 0));
+}
+function trigIntelUpdatedDay(){
+  return String((D.meta || {})['情报更新'] || '').slice(0, 10);
+}
+function updateTrigPushStatus(){
+  const today = trigTodayISO(), latest = String(TRIG_MAX || ''), updatedAt = String((D.meta || {})['情报更新'] || '');
+  const updatedDay = trigIntelUpdatedDay();
+  const button = q('#btnBuildTrigPush');
+  const copy = q('#btnCopyTrigPush');
+  const draft = q('#trigPushDraft');
+  if(!button || !copy || !draft) return;
+  const rows = trigPushCandidates(today);
+  const current = updatedDay === today;
+  button.disabled = !current || rows.length === 0;
+  if(!current){
+    q('#trigPushStatus').innerHTML = '今日（<b>' + esc(today) + '</b>）情报尚未同步；最近同步时间为 <b>' + esc(updatedAt || '—') + '</b>，最新事件日期为 <b>' + esc(latest || '—') + '</b>。同步数据后才能生成今日推送草稿。';
+  } else if(!rows.length){
+    q('#trigPushStatus').innerHTML = '情报已更新至今日（<b>' + esc(today) + '</b>），但没有已关联客户池的 S/A 级事件，暂不生成群推送草稿。';
+  } else {
+    q('#trigPushStatus').innerHTML = '今日有 <b>' + rows.length + '</b> 条已关联客户池的 S/A 级临床情报，可生成草稿供人工复核。';
+  }
+  if(!draft.value){ copy.disabled = true; }
+}
+q('#btnBuildTrigPush').onclick = () => {
+  const today = trigTodayISO(), rows = trigPushCandidates(today), draft = q('#trigPushDraft');
+  if(trigIntelUpdatedDay() !== today || !rows.length){ updateTrigPushStatus(); return; }
+  const lines = [
+    '【智能营销每日情报｜' + today + '】',
+    '来源：临床试验登记情报；不含会议内容。以下为已关联客户池的 S/A 级事件（按机会分排序）。',
+    ''
+  ];
+  rows.slice(0, 10).forEach((e, i) => {
+    lines.push((i + 1) + '. ' + e['关联客户'] + '｜机会' + e['触发等级'] + '（' + e['触发分'] + '分）｜' +
+      (e['靶点(显示)'] || e['靶点'] || '靶点待确认') + '｜' + (e['类型'] || '事件') + '｜' +
+      trigAction(e) + '｜来源登记号 ' + (e['登记号'] || '待补'));
+  });
+  if(rows.length > 10) lines.push('另有 ' + (rows.length - 10) + ' 条符合条件的事件，页面中可查看。');
+  lines.push('', '请人工核验来源与建议动作后再发送。此草稿尚未派单或发送。');
+  draft.value = lines.join('\n');
+  draft.style.display = 'block';
+  q('#btnCopyTrigPush').disabled = false;
+};
+q('#btnCopyTrigPush').onclick = async () => {
+  const draft = q('#trigPushDraft');
+  if(!draft.value) return;
+  try {
+    if(!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard unavailable');
+    await navigator.clipboard.writeText(draft.value);
+    q('#trigPushStatus').innerHTML = '推送草稿已复制，请人工复核后再发送。';
+  } catch(_e) {
+    draft.focus(); draft.select();
+    const copied = document.execCommand && document.execCommand('copy');
+    q('#trigPushStatus').innerHTML = copied ? '推送草稿已复制，请人工复核后再发送。' : '草稿已选中，请按 Ctrl+C 复制后人工复核。';
+  }
+};
 
 /* 评分卡 & 分级表（静态说明，与生成脚本锚点逐字对应 —— 改一处必须同步另一处） */
 q('#tblTrigRule').innerHTML =
@@ -5077,7 +5151,7 @@ applyTrig();
    8.4f 需求洞察 · Customer Insight Agent（2026-12-22 第 20 个 Tab）
    ★ 依据 PRD §5（Agent 流程 / 六类需求 / 证据等级 Level 1–4 / 输出结构 / 行为约束）
      与 §6（需求工单状态机 / 跨部门 SOP）。
-   ★ 数据 = _build/need_insight.json（当前是**脱敏样例**，meta.样例=true → 页头显式标注）。
+    ★ 数据 = _build/need_insight.json；按 meta.样例 / meta.数据标记显示来源。当前数据为公开会议转写，非一对一客户拜访。
    ★ Level 3–4 是推断 / 假设，页面上必须与 Level 1–2 区分显示，不得当成「客户已确认需求」。
    ========================================================= */
 const NEED = D.need || { meta: {}, meeting: {}, needs: [], task: {}, dict: {} };
