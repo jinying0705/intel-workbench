@@ -70,6 +70,29 @@ body{margin:0;background:var(--bg);color:var(--text);
 .tab{position:relative}
 /* ★ 隐藏 Tab（2026-10-08 老师要求先不显示这 3 个面板的入口；数据与面板代码都保留） */
 .tab.hidden-tab{display:none}
+/* ---------- 智能营销五模块一级导航（2026-12-25 裴璐：一级=5 模块，二级=子 Tab，三级=面板内视图）---------- */
+.mods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0 0 10px}
+.mod{position:relative;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:13px;
+  padding:10px 13px 11px;cursor:pointer;box-shadow:var(--shadow);transition:.16s;font-family:inherit;min-width:0}
+.mod .mno{display:block;font-size:10px;letter-spacing:1.3px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.mod .mcode{font-size:14.6px;font-weight:800;letter-spacing:.5px;color:var(--deep);margin-right:6px}
+.mod .mname{font-size:12.6px;font-weight:700;color:var(--deep)}
+.mod .mdesc{display:block;font-size:10.4px;color:var(--muted);margin-top:4px;line-height:1.42;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod:hover{border-color:#BBD3DE;box-shadow:var(--shadow-hover)}
+.mod.active{background:linear-gradient(135deg,var(--deep-dark) 0%,var(--deep) 70%,#1B5A6B 100%);border-color:var(--deep);box-shadow:var(--shadow-hover)}
+.mod.active .mno{color:rgba(255,255,255,.66)}
+.mod.active .mcode,.mod.active .mname{color:#fff}
+.mod.active .mdesc{color:rgba(255,255,255,.80)}
+.mod .mcnt{position:absolute;top:9px;right:10px;font-size:10px;font-weight:700;color:var(--muted);
+  background:#F1F5F9;border-radius:8px;padding:0 6px;line-height:16px}
+.mod.active .mcnt{background:rgba(255,255,255,.18);color:#fff}
+.moddesc{font-size:11.6px;color:var(--muted);margin:0 2px 8px;min-height:18px}
+.moddesc b{color:var(--deep);letter-spacing:.4px;margin-right:4px}
+.tab.off{display:none}
+.modempty{background:var(--card);border:1px dashed #C7D5E2;border-radius:14px;padding:38px 26px;text-align:center;box-shadow:var(--shadow)}
+.modempty .em-h{font-size:15px;font-weight:700;color:var(--deep);margin-bottom:6px}
+.modempty .em-d{font-size:12.4px;color:var(--muted);max-width:660px;margin:0 auto;line-height:1.7}
+@media(max-width:900px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dot{width:8px;height:8px;border-radius:50%;background:#D93636;display:inline-block;
   margin-left:6px;vertical-align:top;box-shadow:0 0 0 2px rgba(217,54,54,.22);
   animation:pulse 2s ease-in-out infinite}
@@ -868,37 +891,46 @@ body.wb-fb-placing,body.wb-fb-placing *{cursor:crosshair!important}
 
   <div class="au-bar" id="auBar" data-dp="au"></div>
 
+  <!-- ★ 2026-12-25 五模块一级导航：01 KNOW / 02 SENSE / 03 CONVERT / 04 ACT / 05 LEARN（按裴璐老师发的增长飞轮） -->
+  <div class="mods" id="mods">
+    <button class="mod" data-mod="know" title="KNOW · 客户知识图谱｜企业 · 管线 · 靶点 · 阶段 · 决策人 · 历史合作"><span class="mno">01</span><span class="mcode">KNOW</span><span class="mname">客户知识图谱</span><span class="mdesc">企业 · 管线 · 靶点 · 阶段 · 决策人 · 历史合作</span><span class="mcnt"></span></button>
+    <button class="mod" data-mod="sense" title="SENSE · AI 智能情报雷达｜临床进展 · BD/融资 · 政策 · 会议 · 论文"><span class="mno">02</span><span class="mcode">SENSE</span><span class="mname">AI 智能情报雷达</span><span class="mdesc">临床进展 · BD/融资 · 政策 · 会议 · 论文</span><span class="mcnt"></span></button>
+    <button class="mod" data-mod="convert" title="CONVERT · 解决方案与价值宣讲｜客户需求 · 产品线 · 合作方案"><span class="mno">03</span><span class="mcode">CONVERT</span><span class="mname">解决方案与价值宣讲</span><span class="mdesc">客户需求 · 产品线 · 合作方案</span><span class="mcnt"></span></button>
+    <button class="mod" data-mod="act" title="ACT · BD 行动中心｜已触达 · 方案沟通 · 进展推进 · 反馈记录"><span class="mno">04</span><span class="mcode">ACT</span><span class="mname">BD 行动中心</span><span class="mdesc">已触达 · 方案沟通 · 进展推进 · 反馈记录</span><span class="mcnt"></span></button>
+    <button class="mod" data-mod="learn" title="LEARN · Account 持续沉淀｜互动记录 · 决策链 · 需求标签 · 项目状态 · 复盘"><span class="mno">05</span><span class="mcode">LEARN</span><span class="mname">Account 持续沉淀</span><span class="mdesc">互动记录 · 决策链 · 需求标签 · 项目状态 · 复盘</span><span class="mcnt"></span></button>
+  </div>
+  <div class="moddesc" id="modDesc"></div>
   <div class="tabs" id="tabs">
     <!-- ★ 2026-12-17 晚（诸葛：「第一行直接就放肿瘤治疗方式分类得了，不要把客户详表放在最前面了」）：
          「肿瘤治疗方式」提到第 1 个 Tab 并默认展开；客户（主面板）退到第 2 个。 -->
-    <button class="tab active" data-tab="p-modal">肿瘤治疗方式<span class="badge-new">NEW</span></button>
-    <button class="tab" data-tab="p-entity">客户（主面板）</button>
-    <button class="tab" data-tab="p-combo">靶点×适应症</button>
-    <button class="tab" data-tab="p-target">全靶点总览</button>
+    <button class="tab active" data-mod="know" data-tab="p-modal">肿瘤治疗方式<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="know" data-tab="p-entity">客户（主面板）</button>
+    <button class="tab" data-mod="know" data-tab="p-combo">靶点×适应症</button>
+    <button class="tab" data-mod="know" data-tab="p-target">全靶点总览</button>
     <!-- ★ 2026-12-17 15:50 改名「非肿瘤靶点」（原「靶点合并」，第 17 个 Tab）：
          用户：「把这个改成非肿瘤靶点，就叫这个名字，然后剩下的肿瘤靶点放进最前面的
          全靶点总览模块和其他相关模块」→ 本 Tab 只装 非肿瘤 655（主档 1,201 的视图拆分）。
          肿瘤 255 / 跨瘤种 205 / 未分类 86 = 546 → 全靶点总览（追加进 43 行主表）/
          靶点×适应症（+1,423 组合）/ 治疗方式（+513 靶点×模态矩阵）。
          数据 → _build/target_merge.json + _build/target_split.json。 -->
-    <button class="tab" data-tab="p-tgtm">非肿瘤靶点<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="know" data-tab="p-tgtm">非肿瘤靶点<span class="badge-new">NEW</span></button>
     <!-- ★ 2026-12-17 AD 专区（第 18 个 Tab）：
          源表 = 阿尔茨海默病AD全量管线分析_含NCT明细_20261208.xlsx → _build/ad.json。
          落点 = 「AD 这个病里谁在做、谁栽了、CT.gov 上还有多少试验在跑」；
          老师 12-17：「把宣布失败的药物明确标注出来」→ 失败标注为固定 7 类词表（与桌面 Excel 同口径）。
          ★ CT.gov 新增发现单列第 ④ 视图，不并入 57 条主表（用户 12-17 15:22 确认「不并」）。 -->
-    <button class="tab" data-tab="p-ad">AD 专区<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="know" data-tab="p-ad">AD 专区<span class="badge-new">NEW</span></button>
     <!-- ★ 2026-12-07 听记：「客户地图要先按不同治疗方式做区分，每个模态再叠加阶段」。
          落点 = 「谁会为这类检测付费」——ADC 客户与细胞治疗客户要的不是同一个产品。
          数据由 客户池_治疗方式分层.py 导出 _build/modality.json，前端只渲染不重算。
          ★ 2026-12-17 晚：已提到 Tab 栏第 1 位（默认展开），原位置不再重复放按钮。 -->
     <!-- ★ 2026-12-17：CXO（CDMO / CRO）按药物领域分类。数据源 = 药渡 · 渡选CXO → _build/cxo.json。
          落点 = 「按药物领域找 CXO 产能 / 合作方」：ADC、双抗、单抗、CGT、小分子、多肽、核酸、mRNA。 -->
-    <button class="tab" data-tab="p-cxo">CDMO / CRO<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="know" data-tab="p-cxo">CDMO / CRO<span class="badge-new">NEW</span></button>
     <!-- ★ 2026-12-17：AIDD 单独一个模块（第 16 个 Tab）。
          数据 = 2026-12-07《AI + 生命科学公司看板 v2》126 家 / 7 模块 → _build/aidd.json。
          落点 = 「AI 制药客户地图」：哪些 AIDD 公司能喝上我们的多组学/检测，哪些已在客户池。 -->
-    <button class="tab" data-tab="p-aidd">AIDD<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="know" data-tab="p-aidd">AIDD<span class="badge-new">NEW</span></button>
     <!-- ★ 2026-10-19 带教老师：「检测需求其实是一个产品的匹配，对不对？你把这个改一下…
          你说检测需求感觉我们的能力很局限」+「业务相关性跟前面检测需求其实是一致的，
          所以你就把它俩合并一下」。
@@ -906,38 +938,38 @@ body.wb-fb-placing,body.wb-fb-placing *{cursor:crosshair!important}
          结构：产品匹配 = ① 试验级匹配（原检测需求表）｜② 企业级匹配（原业务相关性表）。
          两者回答的是同一个问题「这个客户要什么检测、我方能供什么产品」。 -->
     <!-- 产品匹配暂时隐藏入口，面板与数据保留，后续可恢复 -->
-    <button class="tab hidden-tab" data-tab="p-pmatch">产品匹配</button>
-    <button class="tab" data-tab="p-opp">机会提示<span class="badge-new">NEW</span></button>
+    <button class="tab hidden-tab" data-mod="convert" data-tab="p-pmatch">产品匹配</button>
+    <button class="tab" data-mod="convert" data-tab="p-opp">机会提示<span class="badge-new">NEW</span></button>
     <!-- ★ 2026-10-09 P3：CDx 为抓手独立成面板（09-30 会议 P0 建议，
          「CDx 单独加框、视觉权重最高」）。落点 = 横轴客户 × 纵轴触发条件
          （刚需/硬门槛）+ BD 侧 CDx 时间 + 现有伙伴 → 「该找谁谈、什么时候谈」。 -->
-    <button class="tab" data-tab="p-cdx">CDx 抓手<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="convert" data-tab="p-cdx">CDx 抓手<span class="badge-new">NEW</span></button>
     <!-- ★ 2026-10-12：客户看板（公司 × 关键人 × 官网情报）并入工作台。
          落点 = 把「该找谁谈（CDx 抓手）」落到「这个人是谁、官网最近在做什么」。
          数据装配 _wb/dash_data.py，渲染 _wb/dash_panel.js，热更新 _wb/autoupdate.js。 -->
-    <button class="tab" data-tab="p-dash">客户看板<span class="badge-new">NEW</span></button>
-    <button class="tab" data-tab="p-progress">项目进展<span id="progressDot" class="dot" style="display:none"></span></button>
+    <button class="tab" data-mod="know" data-tab="p-dash">客户看板<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="act" data-tab="p-progress">项目进展<span id="progressDot" class="dot" style="display:none"></span></button>
     <!-- ★ 2026-10-08 带教老师：「这个可以先不显示，以后需要的话再显示」
          隐藏 3 个 Tab（面板本身保留在 DOM，仅入口不展示）。
          ★ 2026-12-17 16:42 插播：顶部五段维度导航条最后一段 = 临床研究中心 → 恢复入口并改名。 -->
-    <button class="tab" data-tab="p-hosp">临床研究中心</button>
-    <button class="tab hidden-tab" data-tab="p-mol">分子→企业</button>
-    <button class="tab hidden-tab" data-tab="p-dual">双平台覆盖度</button>
+    <button class="tab" data-mod="know" data-tab="p-hosp">临床研究中心</button>
+    <button class="tab hidden-tab" data-mod="know" data-tab="p-mol">分子→企业</button>
+    <button class="tab hidden-tab" data-mod="know" data-tab="p-dual">双平台覆盖度</button>
     <!-- ★ 2026-11-02：会议曝光（同写意 / CBIIC 名册 × 192 家客户池）。
          落点 = 「下周的会上，我该当面约谁、带什么方案」。名册只收讲者/嘉宾单位，
          未出现 ≠ 没去会 → 面板上必须显式写出这个口径，否则会被当成"没参会"。 -->
-    <button class="tab" data-tab="p-conf">会议曝光<span class="badge-new">NEW</span></button>
-    <button class="tab" data-tab="p-intel">每日情报<span id="intelDot" class="dot" style="display:none"></span></button>
+    <button class="tab" data-mod="sense" data-tab="p-conf">会议曝光<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="sense" data-def="1" data-tab="p-intel">每日情报<span id="intelDot" class="dot" style="display:none"></span></button>
     <!-- ★ 2026-12-22：智能营销体系两模块（PRD V1.0 §4 / §5–§6）→ 第 19 / 20 个 Tab。
          · 情报触发 p-trig：事件卡 → 五维评分（25/25/20/20/10）→ S/A/B/C → BD 任务草案
            （事件 = 每日情报全量 2,280 条，分数在生成脚本里预算写入每条事件）。
          · 需求洞察 p-need：录音 → 摘要 → 需求候选（六类 / Level 1–4）→ 工单草稿 → 审核
            （数据标记由 _build/need_insight.json 的 meta 决定；当前为公开会议转写，非一对一客户拜访）。 -->
-    <button class="tab" data-tab="p-trig">情报触发<span class="badge-new">NEW</span></button>
-    <button class="tab" data-tab="p-need">需求洞察<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="sense" data-tab="p-trig">情报触发<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="learn" data-tab="p-need">需求洞察<span class="badge-new">NEW</span></button>
     <!-- ★ 2026-12-23：BD 录音信息反馈（PRD §5 录音 → 转写 → 摘要 → 需求候选 → 工单 的「信息抓取」段）
          → 第 21 个 Tab。数据 = _build/bd_feedback.json（会议知识库 4 场会议 · 2 份逐字稿 · 116 条原话级线索）。 -->
-    <button class="tab" data-tab="p-bdrec">录音反馈<span class="badge-new">NEW</span></button>
+    <button class="tab" data-mod="learn" data-tab="p-bdrec">录音反馈<span class="badge-new">NEW</span></button>
   </div>
 
   <!-- ================= 企业主面板 ================= -->
@@ -1600,6 +1632,14 @@ body.wb-fb-placing,body.wb-fb-placing *{cursor:crosshair!important}
       <div style="margin:6px 0 8px;font-weight:700;color:#123A5A">证据类型（本模块只做原文级抽取）</div>
       <div class="tw" style="margin-bottom:16px"><table class="dt" id="tblBdEv" style="table-layout:fixed"></table></div>
       <div id="bdCons" style="margin-bottom:16px"></div>
+    </div>
+  </div>
+
+  <!-- ★ 2026-12-25 五模块中暂无对应看板内容的模块：留空占位，不拼凑内容 -->
+  <div class="panel" id="p-modempty">
+    <div class="modempty">
+      <div class="em-h" id="emTitle">该模块暂无看板内容</div>
+      <div class="em-d">按智能营销 5 大模块的设计逻辑，这一模块在当前看板中还没有对应的数据面板，按要求先留空；后续内容补齐后会自动归入这里。</div>
     </div>
   </div>
 
@@ -6313,15 +6353,63 @@ q('#btnConfReset').onclick = () => {
 /* =========================================================
    10. Tab 切换（★ data-tab 不带 #，必须补 # 并做 null 守卫）
    ========================================================= */
+/* ★ 2026-12-25 智能营销五模块一级导航（一级=5 模块，二级=子 Tab，三级=面板内视图）
+   依据：裴璐老师发来的《增长飞轮》五模块 + 要求「看板逻辑跟设计逻辑一致；没有内容的空着」。
+   映射表只在 MOD_MAP（按钮上的 data-mod）与 MODS 文案两处；要挪 Tab 只改按钮的 data-mod。 */
+const WMODS = {
+  know:    {no:'01', code:'KNOW',    name:'客户知识图谱',      desc:'企业 · 管线 · 靶点 · 阶段 · 决策人 · 历史合作　→　完整掌握 · 认知升级'},
+  sense:   {no:'02', code:'SENSE',   name:'AI 智能情报雷达',   desc:'临床进展 · BD/融资 · 政策 · 会议 · 论文　→　有效信号 · 抓住线索 · 高效触达'},
+  convert: {no:'03', code:'CONVERT', name:'解决方案与价值宣讲', desc:'客户需求 · 产品线 · 合作方案　→　解决方案 · 决策证据 · Pipeline'},
+  act:     {no:'04', code:'ACT',     name:'BD 行动中心',       desc:'已触达 · 方案沟通 · 进展推进 · 反馈记录　→　全面覆盖 · 线索转化 · 需求确认'},
+  learn:   {no:'05', code:'LEARN',   name:'Account 持续沉淀',  desc:'互动记录 · 决策链 · 需求标签 · 项目状态 · 复盘　→　客户资产 · 经验沉淀 · 洞察反哺'}
+};
+function modDescPaint(m){
+  const md = q('#modDesc');
+  if(md && WMODS[m]) md.innerHTML = '<b>' + WMODS[m].no + ' ' + WMODS[m].code + '</b>　' + esc(WMODS[m].name) +
+    '　｜　数据：' + esc(WMODS[m].desc);
+}
+function modPaint(m){
+  if(!WMODS[m]) m = 'know';
+  qa('#mods .mod').forEach(b => b.classList.toggle('active', b.dataset.mod === m));
+  qa('#tabs .tab').forEach(b => {
+    const on = b.dataset.mod === m && !b.classList.contains('hidden-tab');
+    b.classList.toggle('off', !on);
+  });
+  const cur = q('#tabs .tab.active');
+  if(!cur || cur.dataset.mod !== m || cur.classList.contains('hidden-tab')){
+    qa('#tabs .tab').forEach(x => x.classList.remove('active'));
+    qa('.panel').forEach(x => x.classList.remove('active'));
+    const first = q('#tabs .tab[data-mod="' + m + '"][data-def="1"]:not(.hidden-tab)') || q('#tabs .tab[data-mod="' + m + '"]:not(.hidden-tab)');
+    if(first){
+      first.classList.add('active');
+      const tg = q('#' + first.dataset.tab); if(tg) tg.classList.add('active');
+    } else {
+      const em = q('#p-modempty');
+      if(em){ const ti = q('#emTitle'); if(ti) ti.textContent = WMODS[m].no + ' ' + WMODS[m].code + ' · ' + WMODS[m].name + '　暂无看板内容'; em.classList.add('active'); }
+    }
+  }
+  modDescPaint(m);
+  window.__CUR_MOD = m;
+}
+q('#mods').onclick = e => { const b = e.target.closest('.mod'); if(!b) return; modPaint(b.dataset.mod); };
 q('#tabs').onclick = e => {
   const t = e.target.closest('.tab'); if(!t) return;
-  qa('.tab').forEach(x => x.classList.remove('active'));
+  qa('#tabs .tab').forEach(x => { x.classList.remove('active'); x.classList.toggle('off', x !== t && (x.dataset.mod !== t.dataset.mod || x.classList.contains('hidden-tab'))); });
   t.classList.add('active');
   qa('.panel').forEach(x => x.classList.remove('active'));
   const tgt = q('#' + t.dataset.tab);
-  if(!tgt) return;
-  tgt.classList.add('active');
+  if(tgt) tgt.classList.add('active');
+  const m = t.dataset.mod || 'know';
+  qa('#mods .mod').forEach(b => b.classList.toggle('active', b.dataset.mod === m));
+  modDescPaint(m);
+  window.__CUR_MOD = m;
 };
+/* 模块角标 = 该模块下的可见子 Tab 数（隐藏 Tab 不计） */
+qa('#mods .mod').forEach(b => {
+  const n = qa('#tabs .tab[data-mod="' + b.dataset.mod + '"]').filter(x => !x.classList.contains('hidden-tab')).length;
+  const c = b.querySelector('.mcnt'); if(c) c.textContent = n;
+});
+modPaint('know');
 
 /* =========================================================
    11. 客户看板面板 + 自动更新接线（2026-10-12）
