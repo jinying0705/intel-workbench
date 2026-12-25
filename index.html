@@ -60,6 +60,24 @@ body{margin:0;background:var(--bg);color:var(--text);
 .dimblk .sb:hover{border-color:var(--teal);color:var(--teal-dark);background:#F0FBF9}
 .dimblk .sb.on{border-color:var(--teal);color:var(--teal-dark);background:#E8F8F5;font-weight:600}
 .dimblk .sb b{font-weight:700;margin-left:2px}
+/* ★ 2026-12-25 晚：KPI 五段并入 hero 深蓝底 —— 玻璃态深色卡（白字 + 亮青数字标签） */
+.hero .dimrow{margin:14px 0 0;gap:10px}
+.hero .dimblk{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.16);box-shadow:none;border-radius:12px}
+.hero .dimblk:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.34)}
+.hero .dimblk:before{background:#2EC4B6}
+.hero .dimblk.c1:before{background:#2EC4B6} .hero .dimblk.c2:before{background:#7FB2E5}
+.hero .dimblk.c3:before{background:#B39DF2} .hero .dimblk.c4:before{background:#F2A65A}
+.hero .dimblk.c5:before{background:#5FD08A}
+.hero .dimblk .dn{color:#FFFFFF}
+.hero .dimblk .go{color:rgba(255,255,255,.55)}
+.hero .dimblk .dv{color:#FFFFFF}
+.hero .dimblk .dv small{color:rgba(255,255,255,.70)}
+.hero .dimblk .ds{color:rgba(255,255,255,.62)}
+.hero .dimblk .sb{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.20);color:rgba(255,255,255,.92)}
+.hero .dimblk .sb b{color:#7FE3D4}
+.hero .dimblk .sb:hover{background:rgba(255,255,255,.17);border-color:#7FE3D4;color:#FFFFFF}
+.hero .dimblk .sb.on{background:#7FE3D4;border-color:#7FE3D4;color:#0F2A47;font-weight:600}
+.hero .dimblk .sb.on b{color:#0F2A47}
 /* ---------- Tabs ---------- */
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .tab{background:var(--card);border:1px solid var(--border);border-radius:11px;
@@ -71,22 +89,22 @@ body{margin:0;background:var(--bg);color:var(--text);
 /* ★ 隐藏 Tab（2026-10-08 老师要求先不显示这 3 个面板的入口；数据与面板代码都保留） */
 .tab.hidden-tab{display:none}
 /* ---------- 智能营销五模块一级导航（2026-12-25 裴璐：一级=5 模块，二级=子 Tab，三级=面板内视图）---------- */
-.mods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0 0 10px}
+.mods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 12px}
 .mod{position:relative;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:13px;
-  padding:10px 13px 11px;cursor:pointer;box-shadow:var(--shadow);transition:.16s;font-family:inherit;min-width:0}
-.mod .mno{display:block;font-size:10px;letter-spacing:1.3px;color:var(--muted);font-weight:700;margin-bottom:2px}
-.mod .mcode{font-size:14.6px;font-weight:800;letter-spacing:.5px;color:var(--deep);margin-right:6px}
-.mod .mname{font-size:12.6px;font-weight:700;color:var(--deep)}
-.mod .mdesc{display:block;font-size:10.4px;color:var(--muted);margin-top:4px;line-height:1.42;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  padding:15px 17px 16px;cursor:pointer;box-shadow:var(--shadow);transition:.16s;font-family:inherit;min-width:0}
+.mod .mno{display:block;font-size:11.5px;letter-spacing:1.3px;color:var(--muted);font-weight:700;margin-bottom:3px}
+.mod .mcode{font-size:18.5px;font-weight:800;letter-spacing:.5px;color:var(--deep);margin-right:7px}
+.mod .mname{font-size:14.6px;font-weight:700;color:var(--deep)}
+.mod .mdesc{display:block;font-size:12.2px;color:var(--muted);margin-top:6px;line-height:1.42;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mod:hover{border-color:#BBD3DE;box-shadow:var(--shadow-hover)}
 .mod.active{background:linear-gradient(135deg,var(--deep-dark) 0%,var(--deep) 70%,#1B5A6B 100%);border-color:var(--deep);box-shadow:var(--shadow-hover)}
 .mod.active .mno{color:rgba(255,255,255,.66)}
 .mod.active .mcode,.mod.active .mname{color:#fff}
 .mod.active .mdesc{color:rgba(255,255,255,.80)}
-.mod .mcnt{position:absolute;top:9px;right:10px;font-size:10px;font-weight:700;color:var(--muted);
-  background:#F1F5F9;border-radius:8px;padding:0 6px;line-height:16px}
+.mod .mcnt{position:absolute;top:13px;right:14px;font-size:11.5px;font-weight:700;color:var(--muted);
+  background:#F1F5F9;border-radius:9px;padding:0 8px;line-height:19px}
 .mod.active .mcnt{background:rgba(255,255,255,.18);color:#fff}
-.moddesc{font-size:11.6px;color:var(--muted);margin:0 2px 8px;min-height:18px}
+.moddesc{font-size:12.4px;color:var(--muted);margin:2px 2px 9px;min-height:19px}
 .moddesc b{color:var(--deep);letter-spacing:.4px;margin-right:4px}
 .tab.off{display:none}
 .modempty{background:var(--card);border:1px dashed #C7D5E2;border-radius:14px;padding:38px 26px;text-align:center;box-shadow:var(--shadow)}
@@ -885,9 +903,9 @@ body.wb-fb-placing,body.wb-fb-placing *{cursor:crosshair!important}
     <h1>智能营销引擎 · 国内药企全靶点客户开拓</h1>
     <div class="sub">ClinicalTrials.gov API v2 × 中国药物临床试验登记与信息公示平台（双平台）× A 表全量在研管线（12-08）　|　43 个靶点单元　|　客户含国内药企与 MNC　|　基准日 2026-09-24（CT 跃迁口径）· CDT 补采至 2026-09-28</div>
     <div class="pillrow" id="pills"></div>
+    <!-- ★ 2026-12-25 晚：五段维度 KPI（客户 599 家…）并入 hero 深蓝背景，不再单独占一行白卡 -->
+    <div class="dimrow" id="kpis"></div>
   </div>
-
-  <div class="dimrow" id="kpis"></div>
 
   <div class="au-bar" id="auBar" data-dp="au"></div>
 
