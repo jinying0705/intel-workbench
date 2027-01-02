@@ -959,6 +959,23 @@ body>.wrap{max-width:1540px;padding:0 3vw 45px}
 @media(max-width:1099px){#mods{gap:8px}#mods .mod{padding:12px 9px}#mods .mdesc{font-size:12px}#mods .mname{font-size:14px}}
 @media(max-width:850px){#mods{grid-template-columns:repeat(3,minmax(0,1fr))}#mods .mcode{font-size:19px}}
 @media(max-width:540px){#mods{grid-template-columns:repeat(2,minmax(0,1fr))}#mods .mod:last-child{grid-column:1/-1}#mods .mno{font-size:11px}#mods .mdesc{margin-top:4px}}
+</style><style>
+#tabs,#deskGroups,#modDesc{display:none!important}
+#mods{margin-bottom:16px}
+#mods .mod .mcnt{position:static;display:flex!important;justify-content:space-between;align-items:center;gap:4px;width:100%;box-sizing:border-box;padding:9px 0 0;margin:auto 0 0;font-size:13px;line-height:1.4;color:#476475;background:transparent;border:none;white-space:normal}
+#mods .mod.active .mcnt{color:#a7f1e4}
+#mods .mcnt:after{content:'⌄';font-size:17px}
+#mods .mod[aria-expanded=true] .mcnt:after{transform:rotate(180deg)}
+#mods .mod[aria-expanded=true]{outline:2px solid #118c85}
+#mods .panelMenu{position:fixed;z-index:10000;border:1px solid #cbdde6;box-shadow:0 12px 35px #0e344331;overflow:auto;overscroll-behavior:contain;background:#fff;padding:8px;box-sizing:border-box;border-radius:12px}
+#mods .panelMenu[hidden]{display:none!important}
+.panelMenu strong{display:block;color:#59768a;font-size:12px;padding:8px 12px 4px}
+.panelMenu strong:not(:first-child){border-top:1px solid #e3edf0;margin-top:5px}
+.panelMenu button{color:#143957;font:500 14px/1.5 "Microsoft YaHei",sans-serif;text-align:left;display:block;width:100%;background:none;padding:7px 12px;border:none;cursor:pointer;border-radius:6px}
+.panelMenu button:hover,.panelMenu button:focus-visible{background:#f0f5f9}
+.panelMenu button[aria-current=true]{color:#006b65;background:#def2ef;font-weight:700}
+.panelMenu button[aria-current=true]:after{content:'✓';float:right}
+#intelView{position:static}
 </style></head>
 <body>
 <div class="wrap">
@@ -8070,30 +8087,76 @@ window.__WB__ = { D, state, st2, st3, st4, st5, st6, st9, st13, stMod, stCxo, st
 
 </script>
 <script>(()=>{
- const tabs=document.querySelector('#tabs'),groups=document.createElement('div')
- groups.id='deskGroups'
- tabs.before(groups)
- const links=[['客户全景','entity','dash'],['管线洞察','modal','combo','target'],['专题研究','tgtm','ad','neo'],['产业生态','cxo','aidd','hosp']]
- const find=id=>tabs.querySelector('[data-tab="p-'+id+'"]')
- links.forEach(([name,...ids],i)=>{
-  const b=document.createElement('button')
-  b.textContent=name
-  b.onclick=()=>find(ids[0]).click()
-  groups.append(b)
-  ids.forEach(id=>find(id).dataset.family=i)
- })
- find('entity').firstChild.textContent='客户列表'
+ const mods=document.querySelector('#mods'),tabs=document.querySelector('#tabs')
+ const all=[...tabs.querySelectorAll('.tab:not(.hidden-tab)')]
+ const labels={entity:'客户全景',modal:'管线洞察',tgtm:'专题研究',cxo:'产业生态'}
+ const order=['entity','dash','modal','combo','target','tgtm','ad','neo','cxo','aidd','hosp','intel','conf','trig']
+ const pairs=[]
+ let current
+ function close(focus=false){
+  if(!current)return
+  const {card,menu}=current
+  menu.hidden=true;card.setAttribute('aria-expanded','false')
+  current=null
+  if(focus)card.focus({preventScroll:true})
+ }
  function sync(){
-  const t=tabs.querySelector('.tab.active')
-  const family=t?.dataset.family
-  groups.hidden=family===undefined
-  Array.from(groups.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(String(i)===family)))
-  tabs.querySelectorAll('[data-family]').forEach(el=>{
-   el.classList.toggle('familyHidden',family!==undefined&&el.dataset.family!==family)
+  pairs.forEach(({card,items})=>{
+   const active=items.find(({tab})=>tab.classList.contains('active'))
+   card.querySelector('.mcnt').textContent=active?active.name:items.length+' 个面板'
+   items.forEach(({button,tab})=>button.setAttribute('aria-current',String(tab.classList.contains('active'))))
   })
  }
+ function position(){
+  if(!current)return
+  const {card,menu}=current,r=card.getBoundingClientRect()
+  menu.style.width=Math.min(innerWidth-24,Math.max(270,r.width))+'px'
+  menu.style.left=Math.max(12,Math.min(innerWidth-menu.offsetWidth-12,r.left))+'px'
+  const top=Math.max(10,Math.min(r.bottom+6,innerHeight-250))
+  menu.style.top=top+'px'
+  menu.style.maxHeight=Math.max(100,innerHeight-top-12)+'px'
+ }
+ mods.onclick=null
+ mods.querySelectorAll('.mod').forEach(card=>{
+  const key=card.dataset.mod
+  const menu=document.createElement('div')
+  menu.id='panelMenu-'+key;menu.className='panelMenu';menu.hidden=true
+  menu.setAttribute('role','group');menu.setAttribute('aria-label',card.querySelector('.mname').textContent)
+  card.setAttribute('aria-controls',menu.id);card.setAttribute('aria-expanded','false')
+  card.after(menu)
+  const items=all.filter(t=>t.dataset.mod===key).sort((a,b)=>order.indexOf(a.dataset.tab.slice(2))-order.indexOf(b.dataset.tab.slice(2))).map(tab=>{
+   const id=tab.dataset.tab.slice(2),name=tab.firstChild.textContent.trim()
+   if(key==='know'&&labels[id]){
+    const l=document.createElement('strong');l.textContent=labels[id];menu.append(l)
+   }
+   const button=document.createElement('button')
+   button.type='button';button.textContent=name;button.dataset.page=id
+   button.onclick=()=>{close(true);tab.click();sync()}
+   menu.append(button)
+   return {tab,button,name}
+  })
+  const pair={card,menu,items};pairs.push(pair)
+  card.onclick=()=>{
+   if(current===pair){close();return}
+   close();current=pair;menu.hidden=false;card.setAttribute('aria-expanded','true')
+   position();menu.scrollTop=0
+   const chosen=items.find(x=>x.tab.classList.contains('active'))
+   if(chosen&&chosen.button.offsetTop+chosen.button.offsetHeight>menu.clientHeight)menu.scrollTop=chosen.button.offsetTop-45
+  }
+ })
+ document.addEventListener('pointerdown',e=>{if(current&&!mods.contains(e.target))close()})
+ document.addEventListener('focusin',e=>{if(current&&!current.menu.contains(e.target)&&!current.card.contains(e.target))close()})
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')close(true)
+  if(!current||!['ArrowUp','ArrowDown'].includes(e.key))return
+  e.preventDefault()
+  const a=current.items,i=a.findIndex(x=>x.button===document.activeElement)
+  a[i<0?0:(i+(e.key==='ArrowUp'?-1:1)+a.length)%a.length].button.focus()
+ })
+ window.addEventListener('resize',position)
+ window.addEventListener('scroll',()=>close(),{passive:true})
+ new MutationObserver(sync).observe(tabs,{subtree:true,attributeFilter:['class']})
  sync()
- new MutationObserver(list=>{if(list.some(e=>e.target.classList.contains('active')||e.oldValue?.split(' ').includes('active')))sync()}).observe(tabs,{subtree:true,attributeFilter:['class'],attributeOldValue:true})
 })()
 </script><script>(()=>{
 document.querySelectorAll('.fbar').forEach((bar,n)=>{
