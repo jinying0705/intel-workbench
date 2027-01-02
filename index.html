@@ -976,6 +976,11 @@ body>.wrap{max-width:1540px;padding:0 3vw 45px}
 .panelMenu button[aria-current=true]{color:#006b65;background:#def2ef;font-weight:700}
 .panelMenu button[aria-current=true]:after{content:'✓';float:right}
 #intelView{position:static}
+</style><style>
+#panelMenu-sense .columnLink{padding-left:23px;font-size:15px;font-weight:600}
+.columnLink small{color:#547382;font-size:12px;margin-left:14px;font-weight:400}
+#panelMenu-sense .columnLink:last-of-type{margin-bottom:4px}
+#panelMenu-sense [data-page=conf]{border-top:1px solid #dae7ec;border-radius:0;margin-top:6px;padding-top:10px}
 </style></head>
 <body>
 <div class="wrap">
@@ -8092,6 +8097,12 @@ window.__WB__ = { D, state, st2, st3, st4, st5, st6, st9, st13, stMod, stCxo, st
  const labels={entity:'客户全景',modal:'管线洞察',tgtm:'专题研究',cxo:'产业生态'}
  const order=['entity','dash','modal','combo','target','tgtm','ad','neo','cxo','aidd','hosp','intel','conf','trig']
  const pairs=[]
+ const reportFrame=document.getElementById('intelRepFrame')
+ function columnSync(){
+  const chosen=reportFrame.contentDocument?.querySelector('#digest nav button[aria-pressed=true] b')?.textContent
+  const inReport=document.querySelector('#p-intel.active') && document.querySelector('#intelRepWrap').style.display!=='none'
+  mods.querySelectorAll('.columnLink').forEach(b=>b.setAttribute('aria-current',String(!!inReport&&chosen===b.dataset.column)))
+ }
  let current
  function close(focus=false){
   if(!current)return
@@ -8135,9 +8146,33 @@ window.__WB__ = { D, state, st2, st3, st4, st5, st6, st9, st13, stMod, stCxo, st
    menu.append(button)
    return {tab,button,name}
   })
+  if(key==='sense'){
+   const primary=items.find(it=>it.tab.dataset.tab==='p-intel')
+   let anchor=primary.button
+   const links=[['见微知著','要点与行动'],['循证前沿','研发与临床'],['政策风向','监管与准入'],['商海观潮','交易与竞争'],['他山之石','公司深读']]
+   const shortcuts=links.map(([name,hint])=>{
+    const button=document.createElement('button'),small=document.createElement('small')
+    button.type='button';button.className='columnLink';button.dataset.column=name
+    button.textContent=name;small.textContent=hint;button.append(small)
+    anchor.after(button);anchor=button
+    button.onclick=()=>{
+     close(true);primary.tab.click()
+     document.querySelector('#intelView [data-v=report]').click()
+     const jump=()=>{
+      const dest=Array.from(reportFrame.contentDocument.querySelectorAll('#digest nav button')).find(b=>b.querySelector('b')?.textContent===name)
+      if(dest){dest.click();columnSync();return true}
+     }
+     if(!jump())reportFrame.addEventListener('load',jump,{once:true})
+    }
+    return {button}
+   })
+   primary.button.onclick=()=>shortcuts[0].button.click()
+
+  }
   const pair={card,menu,items};pairs.push(pair)
   card.onclick=()=>{
    if(current===pair){close();return}
+   columnSync()
    close();current=pair;menu.hidden=false;card.setAttribute('aria-expanded','true')
    position();menu.scrollTop=0
    const chosen=items.find(x=>x.tab.classList.contains('active'))
@@ -8150,7 +8185,7 @@ window.__WB__ = { D, state, st2, st3, st4, st5, st6, st9, st13, stMod, stCxo, st
   if(e.key==='Escape')close(true)
   if(!current||!['ArrowUp','ArrowDown'].includes(e.key))return
   e.preventDefault()
-  const a=current.items,i=a.findIndex(x=>x.button===document.activeElement)
+  const a=Array.from(current.menu.querySelectorAll('button'),button=>({button})),i=a.findIndex(x=>x.button===document.activeElement)
   a[i<0?0:(i+(e.key==='ArrowUp'?-1:1)+a.length)%a.length].button.focus()
  })
  window.addEventListener('resize',position)
