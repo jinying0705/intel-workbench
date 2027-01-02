@@ -905,11 +905,8 @@ body{background:#f2f5f8}
 .hero h1{font-size:20px;margin:0;border-left:4px solid #42cabb;padding-left:13px}
 .hero summary{cursor:pointer;color:#c2d8e7;font-size:13px;padding-top:7px}
 .hero details .sub{margin-top:12px}
-#mods{gap:6px;margin:12px 0 8px}
-#mods .mod{padding:14px 8px;border-radius:8px;box-shadow:none;text-align:center;min-height:0;height:auto}
-#mods .mod.active,#tabs .tab.active{background:#096963;color:white;border-color:#096963;box-shadow:none}
-#mods .mno,#mods .mcode,#mods .mdesc,#mods .mcnt,#tabs .badge-new,#intelRepNote,#intelView .vs{display:none!important}
-#mods .mname{margin:0;font-size:15px;line-height:1.45}
+#tabs .tab.active{background:#096963;color:white;border-color:#096963;box-shadow:none}
+#tabs .badge-new,#intelRepNote,#intelView .vs{display:none!important}
 #tabs{margin:0 0 12px;gap:4px;background:white;padding:7px;border-radius:8px}
 #tabs .tab{border:0;border-radius:6px;padding:8px 13px;font-size:14px;box-shadow:none}
 #intelView{margin:6px 0;gap:5px}
@@ -925,12 +922,6 @@ body>.wrap{max-width:1540px;padding:0 3vw 45px}
 .hero h1 span{border-left:1px solid #ffffff4a;padding-left:17px}
 .hero h1 small{font-size:13px;color:#bfdbdf;font-weight:400}
 .hero details[open]{width:100%}.hero summary{padding:0;color:#d5ebef;cursor:pointer}
-#mods{display:flex;gap:28px;margin:0 -3vw;padding:0 3vw;background:white;border-bottom:1px solid #dbe4ed;overflow:auto}
-#mods .mod,#mods .mod.active{flex:none;background:none;border:0;border-radius:0;box-shadow:none;padding:15px 3px 13px;border-bottom:3px solid transparent;transform:none}
-#mods .mod:before,#mods .mod:after{display:none}
-#mods .mod .mname{color:#435b6e;font-size:15px;font-weight:500;white-space:nowrap}
-#mods .mod.active,#mods .mod:hover{border-color:#007f79}
-#mods .mod.active .mname{color:#00716e;font-weight:700}
 #tabs{background:transparent;padding:12px 0;margin:0;gap:7px}
 #tabs .tab{background:transparent;color:#4d6476;padding:6px 13px}
 #tabs .tab.active{background:#d9edec;color:#075e5c}
@@ -958,7 +949,17 @@ body>.wrap{max-width:1540px;padding:0 3vw 45px}
  #deskGroups:not([hidden])+#tabs{padding:7px 0}
  #tabs .tab[data-family]{font-size:13px}
  @media(max-width:640px){#deskGroups button{padding:7px;font-size:13px}}
- </style></head>
+ </style><style>
+#mods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:14px 0 4px;padding:0}
+#mods .mod{padding:18px clamp(12px,1.4vw,22px);text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+#mods .mcnt{display:none}
+#mods .mdesc{font-size:clamp(12px,.86vw,13.2px);text-wrap:balance;white-space:normal;text-align:left;overflow:visible}
+#mods .mcode{font-size:clamp(22px,2.05vw,30px)}
+#mods .mname{font-size:clamp(16px,1.32vw,20px)}
+@media(max-width:1099px){#mods{gap:8px}#mods .mod{padding:12px 9px}#mods .mdesc{font-size:12px}#mods .mname{font-size:14px}}
+@media(max-width:850px){#mods{grid-template-columns:repeat(3,minmax(0,1fr))}#mods .mcode{font-size:19px}}
+@media(max-width:540px){#mods{grid-template-columns:repeat(2,minmax(0,1fr))}#mods .mod:last-child{grid-column:1/-1}#mods .mno{font-size:11px}#mods .mdesc{margin-top:4px}}
+</style></head>
 <body>
 <div class="wrap">
   <div class="hero">
@@ -973,11 +974,11 @@ body>.wrap{max-width:1540px;padding:0 3vw 45px}
 
   <!-- ★ 2026-12-25 五模块一级导航：01 KNOW / 02 SENSE / 03 CONVERT / 04 ACT / 05 LEARN（按裴璐老师发的增长飞轮） -->
   <div class="mods" id="mods">
-    <button class="mod" data-mod="know" title="KNOW · 客户知识图谱｜企业 · 管线 · 靶点 · 阶段 · 决策人 · 历史合作"><span class="mno">01</span><span class="mcode">KNOW</span><span class="mname">客户与管线</span><span class="mdesc">企业 · 管线 · 靶点 · 阶段 · 决策人</span><span class="mcnt"></span></button>
-    <button class="mod" data-mod="sense" title="SENSE · AI 智能情报雷达｜临床进展 · BD/融资 · 政策 · 会议 · 论文"><span class="mno">02</span><span class="mcode">SENSE</span><span class="mname">情报雷达</span><span class="mdesc">临床进展 · BD/融资 · 政策 · 会议 · 论文</span><span class="mcnt"></span></button>
-    <button class="mod" data-mod="convert" title="CONVERT · 解决方案与价值宣讲｜客户需求 · 产品线 · 合作方案"><span class="mno">03</span><span class="mcode">CONVERT</span><span class="mname">解决方案</span><span class="mdesc">客户需求 · 产品线 · 合作方案</span><span class="mcnt"></span></button>
-    <button class="mod" data-mod="act" title="ACT · BD 行动中心｜已触达 · 方案沟通 · 进展推进 · 反馈记录"><span class="mno">04</span><span class="mcode">ACT</span><span class="mname">BD 行动</span><span class="mdesc">已触达 · 方案沟通 · 进展推进 · 反馈记录</span><span class="mcnt"></span></button>
-    <button class="mod" data-mod="learn" title="LEARN · Account 持续沉淀｜互动记录 · 决策链 · 需求标签 · 项目状态 · 复盘"><span class="mno">05</span><span class="mcode">LEARN</span><span class="mname">反馈与复盘</span><span class="mdesc">互动记录 · 决策链 · 需求标签 · 复盘</span><span class="mcnt"></span></button>
+    <button class="mod" data-mod="know" title="KNOW · 客户知识图谱｜企业 · 管线 · 靶点 · 阶段 · 决策人 · 历史合作"><span class="mno">01</span><span class="mcode">KNOW</span><span class="mname">客户知识图谱</span><span class="mdesc">企业 · 管线 · 靶点 · 阶段 · 决策人</span><span class="mcnt"></span></button>
+    <button class="mod" data-mod="sense" title="SENSE · AI 智能情报雷达｜临床进展 · BD/融资 · 政策 · 会议 · 论文"><span class="mno">02</span><span class="mcode">SENSE</span><span class="mname">AI 智能情报雷达</span><span class="mdesc">临床进展 · BD/融资 · 政策 · 会议 · 论文</span><span class="mcnt"></span></button>
+    <button class="mod" data-mod="convert" title="CONVERT · 解决方案与价值宣讲｜客户需求 · 产品线 · 合作方案"><span class="mno">03</span><span class="mcode">CONVERT</span><span class="mname">解决方案与价值宣讲</span><span class="mdesc">客户需求 · 产品线 · 合作方案</span><span class="mcnt"></span></button>
+    <button class="mod" data-mod="act" title="ACT · BD 行动中心｜已触达 · 方案沟通 · 进展推进 · 反馈记录"><span class="mno">04</span><span class="mcode">ACT</span><span class="mname">BD 行动中心</span><span class="mdesc">已触达 · 方案沟通 · 进展推进 · 反馈记录</span><span class="mcnt"></span></button>
+    <button class="mod" data-mod="learn" title="LEARN · Account 持续沉淀｜互动记录 · 决策链 · 需求标签 · 项目状态 · 复盘"><span class="mno">05</span><span class="mcode">LEARN</span><span class="mname">Account 持续沉淀</span><span class="mdesc">互动记录 · 决策链 · 需求标签 · 复盘</span><span class="mcnt"></span></button>
   </div>
   <div class="moddesc" id="modDesc"></div>
   <div class="tabs" id="tabs">
